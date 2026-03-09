@@ -1,4 +1,4 @@
-// Copyright 2024-2025 Apple Inc. and the Swift Homomorphic Encryption project authors
+// Copyright 2024-2026 Apple Inc. and the Swift Homomorphic Encryption project authors
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -113,12 +113,14 @@ extension MultiplyConstantArrayModulus {
     @inlinable
     public init(multiplicands: [T], modulus: T, variableTime: Bool) {
         assert(multiplicands.allSatisfy { $0 < modulus })
-        let factors = multiplicands.map { multiplicand in
-            MultiplyConstantModulus(
+        let multiplicandAndFactors = multiplicands.map { multiplicand in
+            (
                 multiplicand: multiplicand,
-                modulus: modulus,
-                variableTime: variableTime).factor
+                factor: MultiplyConstantModulus(
+                    multiplicand: multiplicand,
+                    modulus: modulus,
+                    variableTime: variableTime).factor)
         }
-        self.init(multiplicands: multiplicands, factors: factors, modulus: modulus)
+        self.init(multiplicandAndFactors: multiplicandAndFactors, modulus: modulus)
     }
 }

@@ -452,10 +452,15 @@ extension _NttContext {
                     applyOp { _, _ in }
                 }
             } else {
+                let inverseRootOfUnityPowers = inverseRootOfUnityPowers.multiplicandAndFactors.span
                 @inline(__always)
                 func applyOp(_ op: (_ x: inout T, _ y: inout T) -> Void) {
                     for i in 0..<m {
-                        let inverseRootOfUnity = inverseRootOfUnityPowers[rootIdx &+ i]
+                        let multiplicandAndFactor = inverseRootOfUnityPowers[rootIdx &+ i]
+                        let inverseRootOfUnity = MultiplyConstantModulus(
+                            multiplicand: multiplicandAndFactor.multiplicand,
+                            modulus: modulus,
+                            factor: multiplicandAndFactor.factor)
                         let j1 = 2 &* i &* t
                         for j in j1..<(j1 &+ t) {
                             var x = dataPtr[j]

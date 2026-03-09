@@ -1,4 +1,4 @@
-// Copyright 2024-2025 Apple Inc. and the Swift Homomorphic Encryption project authors
+// Copyright 2024-2026 Apple Inc. and the Swift Homomorphic Encryption project authors
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -378,7 +378,7 @@ public struct MultiplyConstantModulus<T: CoreScalarType>: Equatable, Sendable {
     @usableFromInline let multiplicand: T
     public let modulus: T
     public let factor: T
-    /// Barrett factor.
+    // Barrett factor.
 
     @inlinable
     public init(multiplicand: T, modulus: T, factor: T) {
@@ -416,28 +416,24 @@ public struct MultiplyConstantModulus<T: CoreScalarType>: Equatable, Sendable {
 }
 
 /// A modulus for multiplication by an array of constants.
-public struct MultiplyConstantArrayModulus<T: CoreScalarType>: Equatable, Sendable {
+public struct MultiplyConstantArrayModulus<T: CoreScalarType>: Sendable {
+    public typealias MultiplicandAndFactor = (multiplicand: T, factor: T)
     /// Array of numbers to be used as multiplicands.
-    public let multiplicands: [T]
-    /// Array of Barrett factors.
-    public let factors: [T]
+    public let multiplicandAndFactors: [MultiplicandAndFactor]
     /// Associated modulus.
     public let modulus: T
 
     @inlinable
-    public init(multiplicands: [T], factors: [T], modulus: T) {
-        self.multiplicands = multiplicands
-        self.factors = factors
+    public init(multiplicandAndFactors: [MultiplicandAndFactor], modulus: T) {
+        self.multiplicandAndFactors = multiplicandAndFactors
         self.modulus = modulus
     }
 
     @inlinable
     public subscript(index: Int) -> MultiplyConstantModulus<T> {
-        let factorSpan = factors.span
-        let multiplicandsSpan = multiplicands.span
-        return MultiplyConstantModulus(
-            multiplicand: multiplicandsSpan[index],
+        MultiplyConstantModulus(
+            multiplicand: multiplicandAndFactors[index].multiplicand,
             modulus: modulus,
-            factor: factorSpan[index])
+            factor: multiplicandAndFactors[index].factor)
     }
 }
